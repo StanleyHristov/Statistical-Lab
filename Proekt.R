@@ -1,34 +1,41 @@
-rm(list=ls())
+install.packages("HistData")
 
 library(HistData)
 
 data("GaltonFamilies")
+
 str(GaltonFamilies)
 View(GaltonFamilies)
 names(GaltonFamilies)
-
+#Корелацията между недубликирани родители *защото един родител може да има повече от 1 дете*
 parents <- GaltonFamilies[!duplicated(GaltonFamilies$family), ]
+cor.test(parents$father , parents$mother)
 
-x <- parents$father
-y <- parents$mother
+#Модел на момчетата в случая с qq плот 
+m<-lm(childHeight~father + mother ,gender == 'male', data=GaltonFamilies)
+m
+summary(m)
+sigma(m)
+qqnorm(residuals(m))
+qqline(residuals(m))
+sigma(m)/mean(GaltonFamilies$childHeight[GaltonFamilies$gender == 'male'])
+shapiro.test(residuals(m))
+plot(fitted(m), residuals(m))
+abline(h = 0)
 
-plot(x,y)
+#Модел на момичетата с qq плот 
+f<-lm(childHeight~father + mother ,gender == 'female', data=GaltonFamilies)
+f
+summary(f)
+sigma(f)
+qqnorm(residuals(f))
+qqline(residuals(f))
+sigma(f)/mean(GaltonFamilies$childHeight[GaltonFamilies$gender == 'female'])
+shapiro.test(residuals(f))
+plot(fitted(f), residuals(f))
+abline(h = 0)
 
-model <- lm(y~x)
-abline(model,col='purple',lwd=3)
+#Сравнения
+predict(m, data.frame(father = 70, mother = 64))
+predict(f, data.frame(father = 70, mother = 64))
 
-shapiro.test(x)
-shapiro.test(y)
-
-cor(x,y)
-cor.test(x,y)
-
-
-boys <- subset(GaltonFamilies, gender == 'male')
-girls <- subset(GaltonFamilies, gender == 'female')
-
-model_boys <- lm(childHeight~father+mother,data=boys)
-model_girls <- lm(childHeight~father+mother,data=girls)
-
-summary(model_boys)
-summary(model_girls)
